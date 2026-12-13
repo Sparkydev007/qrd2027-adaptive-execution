@@ -1,0 +1,43 @@
+"""Unit tests for Gate 0 data provenance and SYNTHETIC/REAL artifact labeling."""
+
+from __future__ import annotations
+
+from pathlib import Path
+import pandas as pd
+
+from src.provenance import build_provenance_table
+
+
+def test_provenance_table_covers_all_data_and_reports():
+    """Provenance table must inventory every dataset in data/ and every file in reports/."""
+    df = build_provenance_table()
+    assert not df.empty
+
+    recorded_paths = set(df["path"].tolist())
+
+    # Every CSV/Parquet in data/ must appear
+    for p in Path("data").rglob("*"):
+        if p.is_file() and p.suffix.lower() in {".csv", ".parquet"}:
+            assert p.as_posix() in recorded_paths
+
+    # Every table in reports/tables/ (excluding provenance itself) must appear and be labeled
+    for p in Path("reports/tables").glob("*"):
+        if p.is_file() and p.name not in {".gitkeep", "data_provenance.csv"}:
+            assert p.as_posix() in recorded_paths
+            assert p.name.startswith("SYNTHETIC_") or p.name.startswith("REAL_"), (
+                f"Unlabeled table filename in reports/tables/: {p.name}"
+            )
+
+    # Every figure in reports/figures/ must appear and be labeled
+    for p in Path("reports/figures").glob("*.png"):
+        assert p.as_posix() in recorded_paths
+        assert "SYNTHETIC" in p.name or "REAL" in p.name, (
+            f"Unlabeled figure filename in reports/figures/: {p.name}"
+        )
+
+
+def test_provenance_labels_are_valid():
+    """Every provenance row must use valid tags: SYNTHETIC, REAL, or META."""
+    df = build_provenance_table()
+    assert set(df["real_or_synthetic"].unique()).issubset({"SYNTHETIC", "REAL", "META"})
+    assert "UNLABELED" not in set(df["real_or_synthetic"].unique())

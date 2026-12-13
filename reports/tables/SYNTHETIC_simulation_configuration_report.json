@@ -1,5 +1,6 @@
 {
   "project": "qrd2027_adaptive_execution",
+  "data_provenance": "SYNTHETIC",
   "execution_horizon_minutes": 375,
   "continuous_hours": "09:15 to 15:29 IST",
   "parent_order_sizes_adv": [

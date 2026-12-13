@@ -40,10 +40,19 @@ def set_publication_style():
     })
 
 
+def _format_labeled_title(title: str, data_label: str = "SYNTHETIC") -> str:
+    """Prefix a figure title with a visible [SYNTHETIC] or [REAL] provenance tag."""
+    tag = data_label.strip().upper()
+    if tag not in {"SYNTHETIC", "REAL"}:
+        raise ValueError(f"data_label must be 'SYNTHETIC' or 'REAL', got '{data_label}'")
+    return f"[{tag}] {title}"
+
+
 def plot_intraday_volume_profile(
     buckets_30m: Dict[int, float],
     ticker: str = "RELIANCE",
     save_path: Optional[Path] = None,
+    data_label: str = "SYNTHETIC",
 ) -> plt.Figure:
     """Plot empirical 30-minute intraday volume smile."""
     set_publication_style()
@@ -53,7 +62,7 @@ def plot_intraday_volume_profile(
     labels = [f"B{k}" for k in x]
 
     ax.bar(labels, y, color="#1f77b4", alpha=0.8, edgecolor="black")
-    ax.set_title(f"Empirical Intraday Volume Profile: {ticker} (NSE)")
+    ax.set_title(_format_labeled_title(f"Intraday Volume Profile: {ticker} (NSE)", data_label))
     ax.set_xlabel("30-Minute Intraday Session Buckets (09:15 to 15:29 IST)")
     ax.set_ylabel("Volume Percentage of Day (%)")
 
@@ -65,6 +74,7 @@ def plot_intraday_volume_profile(
 def plot_policy_performance(
     comparison_df: pd.DataFrame,
     save_path: Optional[Path] = None,
+    data_label: str = "SYNTHETIC",
 ) -> plt.Figure:
     """Plot Implementation Shortfall comparison across policies and order sizes.
 
@@ -110,7 +120,13 @@ def plot_policy_performance(
             alpha=0.85,
         )
 
-    ax.set_title("Implementation Shortfall Across Execution Policies (Indian Equities — QRD 2027)", fontweight="bold")
+    ax.set_title(
+        _format_labeled_title(
+            "Implementation Shortfall Across Execution Policies (QRD 2027)",
+            data_label,
+        ),
+        fontweight="bold",
+    )
     ax.set_xlabel("Parent Order Size (Fraction of ADV)")
     ax.set_ylabel("Implementation Shortfall (Basis Points)")
     ax.set_xticks(x)
@@ -126,6 +142,7 @@ def plot_policy_performance(
 def plot_market_impact_breakdown(
     metrics_list: List[PerformanceMetrics],
     save_path: Optional[Path] = None,
+    data_label: str = "SYNTHETIC",
 ) -> plt.Figure:
     """Plot breakdown of execution costs: Spread, Temporary Impact, Permanent Impact, and Taxes.
 
@@ -148,7 +165,13 @@ def plot_market_impact_breakdown(
     p3 = ax.bar(x, perms, width, bottom=np.array(spreads) + np.array(temps), label="Permanent Impact", color="#21918c", edgecolor="black")
     p4 = ax.bar(x, tx_costs, width, bottom=np.array(spreads) + np.array(temps) + np.array(perms), label="Statutory Taxes (STT/GST)", color="#fde725", edgecolor="black")
 
-    ax.set_title("Execution Cost Decomposition Across Policies (1.0% ADV Order)", fontweight="bold")
+    ax.set_title(
+        _format_labeled_title(
+            "Execution Cost Decomposition Across Policies (1.0% ADV Order)",
+            data_label,
+        ),
+        fontweight="bold",
+    )
     ax.set_xlabel("Execution Policy")
     ax.set_ylabel("Execution Drag (Basis Points)")
     ax.set_xticks(x)
@@ -163,6 +186,7 @@ def plot_market_impact_breakdown(
 def plot_inventory_trajectories(
     trajectories: List[ExecutionTrajectory],
     save_path: Optional[Path] = None,
+    data_label: str = "SYNTHETIC",
 ) -> plt.Figure:
     """Plot inventory liquidation paths over the 375-minute execution horizon.
 
@@ -198,7 +222,13 @@ def plot_inventory_trajectories(
             linewidth=1.8,
         )
 
-    ax.set_title("Parent Order Inventory Liquidation Trajectories (375-Minute Horizon)", fontweight="bold")
+    ax.set_title(
+        _format_labeled_title(
+            "Parent Order Inventory Liquidation Trajectories (375-Min Horizon)",
+            data_label,
+        ),
+        fontweight="bold",
+    )
     ax.set_xlabel("Session Elapsed Minutes (09:15 to 15:29 IST)")
     ax.set_ylabel("Remaining Inventory (% of Parent Order)")
     ax.set_xlim(0, 375)
@@ -213,6 +243,7 @@ def plot_inventory_trajectories(
 def plot_regime_performance(
     regime_results: pd.DataFrame,
     save_path: Optional[Path] = None,
+    data_label: str = "SYNTHETIC",
 ) -> plt.Figure:
     """Plot policy performance across volatility regimes (Calm, Normal, Stressed).
 
@@ -255,7 +286,13 @@ def plot_regime_performance(
             alpha=0.85,
         )
 
-    ax.set_title("Execution Performance Stratified by Realized Volatility Regime", fontweight="bold")
+    ax.set_title(
+        _format_labeled_title(
+            "Execution Performance Stratified by Realized Volatility Regime",
+            data_label,
+        ),
+        fontweight="bold",
+    )
     ax.set_xlabel("Market Volatility Regime")
     ax.set_ylabel("Implementation Shortfall (Basis Points)")
     ax.set_xticks(x)

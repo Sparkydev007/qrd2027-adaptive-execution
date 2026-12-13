@@ -51,6 +51,19 @@ data/processed/*.parquet
 data/processed/*.csv
 !data/raw/sample_RELIANCE_1min.csv
 
+# API credentials, tokens, and secret key files (never commit)
+.env
+.env.*
+*.env
+*.key
+*.pem
+*.secret
+secrets/
+*credentials*
+*upstox_token*
+*angelone_token*
+*smartapi*session*
+
 # Keep directory scaffolding
 !data/raw/.gitkeep
 !data/interim/.gitkeep

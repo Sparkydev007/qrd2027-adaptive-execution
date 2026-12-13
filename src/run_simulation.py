@@ -47,13 +47,20 @@ def main():
     tables_dir.mkdir(parents=True, exist_ok=True)
     figures_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Process and Calibrate each stock
+    # 1. Process and Calibrate each stock (synthetic sample data)
+    data_label = "SYNTHETIC"
     for ticker in stocks:
         raw_path = f"data/raw/sample_{ticker}_1min.csv"
         proc_path = f"data/processed/{ticker}_1min.parquet"
         df_p = process_ohlcv_pipeline(raw_path, config=config, output_path=proc_path)
         processed_dfs[ticker] = df_p
-        calib = run_calibration_pipeline(proc_path, ticker=ticker, config=config, save_format="json")
+        calib = run_calibration_pipeline(
+            proc_path,
+            ticker=ticker,
+            config=config,
+            save_format="json",
+            filename_prefix=f"{data_label}_{ticker}_calibration_report",
+        )
         calibration_reports[ticker] = calib
         logger.info(f"Calibrated {ticker}: ADV={calib.average_daily_volume:,.0f} shares")
 
@@ -106,12 +113,13 @@ def main():
                 if ticker == "RELIANCE" and abs(frac - 0.01) < 1e-4:
                     representative_1pct_trajectories.append(traj)
 
-    # 3. Export Simulation Results & Summary Tables
+    # 3. Export Simulation Results & Summary Tables (labeled with data provenance)
     comp_df = compare_policies(all_trajectories)
+    comp_df["data_provenance"] = data_label
 
-    sim_results_path = tables_dir / "simulation_results.csv"
+    sim_results_path = tables_dir / f"{data_label}_simulation_results.csv"
     comp_df.to_csv(sim_results_path, index=False)
-    comp_df.to_parquet(tables_dir / "simulation_results.parquet", index=False)
+    comp_df.to_parquet(tables_dir / f"{data_label}_simulation_results.parquet", index=False)
 
     summary_agg = (
         comp_df.groupby(["Policy", "Order Size"])[
@@ -120,15 +128,17 @@ def main():
         .mean()
         .reset_index()
     )
-    summary_agg.to_csv(tables_dir / "policy_comparison_summary.csv", index=False)
-    with open(tables_dir / "policy_comparison_summary.json", "w") as f:
+    summary_agg["data_provenance"] = data_label
+    summary_agg.to_csv(tables_dir / f"{data_label}_policy_comparison_summary.csv", index=False)
+    with open(tables_dir / f"{data_label}_policy_comparison_summary.json", "w") as f:
         json.dump(summary_agg.to_dict(orient="records"), f, indent=2)
 
-    logger.info("Saved simulation_results.csv and policy_comparison_summary.csv")
+    logger.info("Saved %s simulation_results and policy_comparison_summary tables", data_label)
 
     # 4. Generate Simulation Configuration Report
     sim_config_report = {
         "project": config.project.name,
+        "data_provenance": data_label,
         "execution_horizon_minutes": config.execution.execution_horizon_minutes,
         "continuous_hours": f"{config.data.market_hours.start} to 15:29 IST",
         "parent_order_sizes_adv": config.execution.parent_order_sizes_adv,
@@ -154,21 +164,21 @@ def main():
         "total_simulations_executed": len(all_trajectories),
         "random_seed": config.simulation.random_seed,
     }
-    with open(tables_dir / "simulation_configuration_report.json", "w") as f:
+    with open(tables_dir / f"{data_label}_simulation_configuration_report.json", "w") as f:
         json.dump(sim_config_report, f, indent=2)
 
-    # 5. Generate Publication Figures at 300 DPI
-    fig06_path = figures_dir / "06_policy_performance_is.png"
-    plot_policy_performance(comp_df[comp_df["Ticker"] == "RELIANCE"], save_path=fig06_path)
+    # 5. Generate Publication Figures at 300 DPI with visible provenance label
+    fig06_path = figures_dir / f"06_{data_label}_policy_performance_is.png"
+    plot_policy_performance(comp_df[comp_df["Ticker"] == "RELIANCE"], save_path=fig06_path, data_label=data_label)
 
-    fig07_path = figures_dir / "07_market_impact_breakdown.png"
+    fig07_path = figures_dir / f"07_{data_label}_market_impact_breakdown.png"
     rel_1pct_metrics = [evaluate_trajectory(t) for t in representative_1pct_trajectories]
-    plot_market_impact_breakdown(rel_1pct_metrics, save_path=fig07_path)
+    plot_market_impact_breakdown(rel_1pct_metrics, save_path=fig07_path, data_label=data_label)
 
-    fig08_path = figures_dir / "08_inventory_trajectories.png"
-    plot_inventory_trajectories(representative_1pct_trajectories, save_path=fig08_path)
+    fig08_path = figures_dir / f"08_{data_label}_inventory_trajectories.png"
+    plot_inventory_trajectories(representative_1pct_trajectories, save_path=fig08_path, data_label=data_label)
 
-    fig09_path = figures_dir / "09_regime_performance.png"
+    fig09_path = figures_dir / f"09_{data_label}_regime_performance.png"
     regime_rows = []
     rel_adv = calibration_reports["RELIANCE"].average_daily_volume
     for met in all_metrics:
@@ -177,9 +187,9 @@ def main():
                 regime_rows.append({"Policy": met.policy_name, "Regime": reg, "IS (bps)": val})
     regime_df = pd.DataFrame(regime_rows)
     if not regime_df.empty:
-        plot_regime_performance(regime_df, save_path=fig09_path)
+        plot_regime_performance(regime_df, save_path=fig09_path, data_label=data_label)
 
-    logger.info("Generated all 4 publication figures at 300 DPI in reports/figures/")
+    logger.info("Generated all 4 labeled (%s) figures at 300 DPI in reports/figures/", data_label)
 
 
 if __name__ == "__main__":
