@@ -80,12 +80,26 @@ def _infer_table_info(path: Path) -> Dict[str, Any]:
             "rows": len(df),
         }
 
-    is_synthetic = name.startswith("SYNTHETIC_")
+    is_synthetic_legacy = name.startswith("SYNTHETIC_")
+    is_synth = name.startswith("SYNTH_")
+    is_real_full = name.startswith("REAL-FULL_")
+    is_real_3day = name.startswith("REAL-3DAY_")
     is_real = name.startswith("REAL_")
-    provenance = "SYNTHETIC" if is_synthetic else ("REAL" if is_real else "UNLABELED")
+    if is_synth:
+        provenance = "SYNTH"
+    elif is_synthetic_legacy:
+        provenance = "SYNTHETIC"
+    elif is_real_full:
+        provenance = "REAL-FULL"
+    elif is_real_3day:
+        provenance = "REAL-3DAY"
+    elif is_real:
+        provenance = "REAL"
+    else:
+        provenance = "UNLABELED"
 
     rows: Union[int, str] = "N/A"
-    date_range = "2024-01-01 to 2024-01-26"
+    date_range = "2026-06-24 to 2026-12-08" if is_synth else "2024-01-01 to 2024-01-26"
     stocks = "RELIANCE, HDFCBANK, TCS"
 
     if path.suffix.lower() == ".csv":
@@ -124,9 +138,13 @@ def _infer_table_info(path: Path) -> Dict[str, Any]:
         stocks = "RELIANCE"
 
     source = (
-        "Derived from synthetic 20-day sample CSVs"
-        if provenance == "SYNTHETIC"
-        else ("Derived from real NSE 1-min OHLCV" if provenance == "REAL" else "Unknown")
+        "Derived from 120-day SYNTH dataset (src/synth_data.py)"
+        if provenance == "SYNTH"
+        else (
+            "Derived from legacy synthetic 20-day sample CSVs"
+            if provenance == "SYNTHETIC"
+            else ("Derived from real NSE 1-min OHLCV" if provenance.startswith("REAL") else "Unknown")
+        )
     )
 
     return {

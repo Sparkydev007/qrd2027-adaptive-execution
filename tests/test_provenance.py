@@ -21,17 +21,18 @@ def test_provenance_table_covers_all_data_and_reports():
             assert p.as_posix() in recorded_paths
 
     # Every table in reports/tables/ (excluding provenance itself) must appear and be labeled
+    valid_prefixes = ("SYNTH_", "SYNTHETIC_", "REAL_", "REAL-FULL_", "REAL-3DAY_")
     for p in Path("reports/tables").glob("*"):
         if p.is_file() and p.name not in {".gitkeep", "data_provenance.csv"}:
             assert p.as_posix() in recorded_paths
-            assert p.name.startswith("SYNTHETIC_") or p.name.startswith("REAL_"), (
+            assert p.name.startswith(valid_prefixes), (
                 f"Unlabeled table filename in reports/tables/: {p.name}"
             )
 
     # Every figure in reports/figures/ must appear and be labeled
     for p in Path("reports/figures").glob("*.png"):
         assert p.as_posix() in recorded_paths
-        assert "SYNTHETIC" in p.name or "REAL" in p.name, (
+        assert any(tag in p.name for tag in ("SYNTH", "SYNTHETIC", "REAL")), (
             f"Unlabeled figure filename in reports/figures/: {p.name}"
         )
 
