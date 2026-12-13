@@ -4,12 +4,20 @@ Complete inventory of every dataset in `data/` and every table and figure in `re
 
 | Artifact Type | Path | Real / Synthetic | Source | Date Range | Stocks | Rows |
 |---|---|---|---|---|---|---|
-| dataset | `data/processed/HDFCBANK_1min.parquet` | **SYNTHETIC** | Synthetic Poisson+GBM generator (seed=42) | 2024-01-01 to 2024-01-26 | HDFCBANK | 7500 |
-| dataset | `data/processed/RELIANCE_1min.parquet` | **SYNTHETIC** | Synthetic Poisson+GBM generator (seed=42) | 2024-01-01 to 2024-01-26 | RELIANCE | 7500 |
-| dataset | `data/processed/TCS_1min.parquet` | **SYNTHETIC** | Synthetic Poisson+GBM generator (seed=42) | 2024-01-01 to 2024-01-26 | TCS | 7500 |
-| dataset | `data/raw/sample_HDFCBANK_1min.csv` | **SYNTHETIC** | Synthetic Poisson+GBM generator (seed=42) | 2024-01-01 to 2024-01-26 | HDFCBANK | 7500 |
-| dataset | `data/raw/sample_RELIANCE_1min.csv` | **SYNTHETIC** | Synthetic Poisson+GBM generator (seed=42) | 2024-01-01 to 2024-01-26 | RELIANCE | 7500 |
-| dataset | `data/raw/sample_TCS_1min.csv` | **SYNTHETIC** | Synthetic Poisson+GBM generator (seed=42) | 2024-01-01 to 2024-01-26 | TCS | 7500 |
+| dataset | `data/processed/HDFCBANK_1min.parquet` | **SYNTH** | Legacy Day 1/2 Poisson+GBM sample generator (seed=42) | 2024-01-01 to 2024-01-26 | HDFCBANK | 7500 |
+| dataset | `data/processed/RELIANCE_1min.parquet` | **SYNTH** | Legacy Day 1/2 Poisson+GBM sample generator (seed=42) | 2024-01-01 to 2024-01-26 | RELIANCE | 7500 |
+| dataset | `data/processed/SYNTH_HDFCBANK_1min.parquet` | **SYNTH** | src/synth_data.py (GARCH+Markov+Student-t generator, seed=42) | 2026-06-24 to 2026-12-08 | HDFCBANK | 45000 |
+| dataset | `data/processed/SYNTH_RELIANCE_1min.parquet` | **SYNTH** | src/synth_data.py (GARCH+Markov+Student-t generator, seed=42) | 2026-06-24 to 2026-12-08 | RELIANCE | 45000 |
+| dataset | `data/processed/SYNTH_TCS_1min.parquet` | **SYNTH** | src/synth_data.py (GARCH+Markov+Student-t generator, seed=42) | 2026-06-24 to 2026-12-08 | TCS | 45000 |
+| dataset | `data/processed/TCS_1min.parquet` | **SYNTH** | Legacy Day 1/2 Poisson+GBM sample generator (seed=42) | 2024-01-01 to 2024-01-26 | TCS | 7500 |
+| dataset | `data/raw/sample_HDFCBANK_1min.csv` | **SYNTH** | Legacy Day 1/2 Poisson+GBM sample generator (seed=42) | 2024-01-01 to 2024-01-26 | HDFCBANK | 7500 |
+| dataset | `data/raw/sample_RELIANCE_1min.csv` | **SYNTH** | Legacy Day 1/2 Poisson+GBM sample generator (seed=42) | 2024-01-01 to 2024-01-26 | RELIANCE | 7500 |
+| dataset | `data/raw/sample_TCS_1min.csv` | **SYNTH** | Legacy Day 1/2 Poisson+GBM sample generator (seed=42) | 2024-01-01 to 2024-01-26 | TCS | 7500 |
+| dataset | `data/raw/SYNTH_HDFCBANK_1min.csv` | **SYNTH** | src/synth_data.py (GARCH+Markov+Student-t generator, seed=42) | 2026-06-24 to 2026-12-08 | HDFCBANK | 45000 |
+| dataset | `data/raw/SYNTH_latent_daily.csv` | **SYNTH** | src/synth_data.py (GARCH+Markov+Student-t generator, seed=42) | 2026-06-24 to 2026-12-08 | RELIANCE, HDFCBANK, TCS | 120 |
+| dataset | `data/raw/SYNTH_latent_jumps.csv` | **SYNTH** | src/synth_data.py (GARCH+Markov+Student-t generator, seed=42) | 2026-06-26 to 2026-12-02 | RELIANCE, HDFCBANK, TCS | 45 |
+| dataset | `data/raw/SYNTH_RELIANCE_1min.csv` | **SYNTH** | src/synth_data.py (GARCH+Markov+Student-t generator, seed=42) | 2026-06-24 to 2026-12-08 | RELIANCE | 45000 |
+| dataset | `data/raw/SYNTH_TCS_1min.csv` | **SYNTH** | src/synth_data.py (GARCH+Markov+Student-t generator, seed=42) | 2026-06-24 to 2026-12-08 | TCS | 45000 |
 | table | `reports/tables/SYNTHETIC_calibration_report.json` | **SYNTHETIC** | Derived from synthetic 20-day sample CSVs | 2024-01-01 to 2024-01-26 | RELIANCE | 1 |
 | table | `reports/tables/SYNTHETIC_data_audit_report.json` | **SYNTHETIC** | Derived from synthetic 20-day sample CSVs | 2024-01-01 to 2024-01-26 | RELIANCE | 14 |
 | table | `reports/tables/SYNTHETIC_data_audit_report_checks.csv` | **SYNTHETIC** | Derived from synthetic 20-day sample CSVs | 2024-01-01 to 2024-01-26 | RELIANCE | 14 |

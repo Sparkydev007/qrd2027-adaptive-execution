@@ -40,6 +40,7 @@ class DataConfig:
     raw_data_dir: Path
     interim_data_dir: Path
     processed_data_dir: Path
+    data_mode: str = "SYNTH"
 
 
 @dataclass(frozen=True)
@@ -225,6 +226,7 @@ def load_config(config_path: Optional[str | Path] = None) -> AppConfig:
         raw_data_dir=(base_dir / data["data"]["raw_data_dir"]).resolve(),
         interim_data_dir=(base_dir / data["data"]["interim_data_dir"]).resolve(),
         processed_data_dir=(base_dir / data["data"]["processed_data_dir"]).resolve(),
+        data_mode=str(data["data"].get("data_mode", "SYNTH")),
     )
 
     universe_cfg = UniverseConfig(

@@ -25,20 +25,34 @@ def _infer_dataset_info(path: Path) -> Dict[str, Any]:
     if "timestamp" in df.columns and rows > 0:
         ts = pd.to_datetime(df["timestamp"])
         date_range = f"{ts.dt.date.min()} to {ts.dt.date.max()}"
+    elif "date" in df.columns and rows > 0:
+        date_range = f"{df['date'].min()} to {df['date'].max()}"
 
     name = path.name
     upper = name.upper()
-    stocks = "RELIANCE" if "RELIANCE" in upper else ("HDFCBANK" if "HDFCBANK" in upper else ("TCS" if "TCS" in upper else "UNKNOWN"))
+    if "LATENT" in upper:
+        stocks = "RELIANCE, HDFCBANK, TCS"
+    elif "RELIANCE" in upper:
+        stocks = "RELIANCE"
+    elif "HDFCBANK" in upper:
+        stocks = "HDFCBANK"
+    elif "TCS" in upper:
+        stocks = "TCS"
+    else:
+        stocks = "UNKNOWN"
 
-    is_synthetic = name.startswith("sample_") or (
-        path.parent.name == "processed" and rows == 7500 and "2024-01-01 to 2024-01-26" in date_range
+    is_synthetic = (
+        name.startswith("sample_")
+        or name.startswith("SYNTH_")
+        or (path.parent.name == "processed" and rows == 7500 and "2024-01-01 to 2024-01-26" in date_range)
     )
-    provenance = "SYNTHETIC" if is_synthetic else "REAL"
-    source = (
-        "Synthetic Poisson+GBM generator (seed=42)"
-        if is_synthetic
-        else "Real NSE 1-min OHLCV"
-    )
+    provenance = "SYNTH" if is_synthetic else "REAL"
+    if name.startswith("SYNTH_"):
+        source = "src/synth_data.py (GARCH+Markov+Student-t generator, seed=42)"
+    elif is_synthetic:
+        source = "Legacy Day 1/2 Poisson+GBM sample generator (seed=42)"
+    else:
+        source = "Real NSE 1-min OHLCV"
 
     return {
         "artifact_type": "dataset",

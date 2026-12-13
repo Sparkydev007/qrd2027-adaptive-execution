@@ -37,7 +37,8 @@ def test_provenance_table_covers_all_data_and_reports():
 
 
 def test_provenance_labels_are_valid():
-    """Every provenance row must use valid tags: SYNTHETIC, REAL, or META."""
+    """Every provenance row must use valid tags: SYNTH, SYNTHETIC, REAL, REAL-3DAY, REAL-FULL, or META."""
     df = build_provenance_table()
-    assert set(df["real_or_synthetic"].unique()).issubset({"SYNTHETIC", "REAL", "META"})
+    allowed = {"SYNTH", "SYNTHETIC", "REAL", "REAL-3DAY", "REAL-FULL", "META"}
+    assert set(df["real_or_synthetic"].unique()).issubset(allowed)
     assert "UNLABELED" not in set(df["real_or_synthetic"].unique())
