@@ -41,10 +41,10 @@ def set_publication_style():
 
 
 def _format_labeled_title(title: str, data_label: str = "SYNTHETIC") -> str:
-    """Prefix a figure title with a visible [SYNTHETIC] or [REAL] provenance tag."""
+    """Prefix a figure title with a visible mode/provenance tag."""
     tag = data_label.strip().upper()
-    if tag not in {"SYNTHETIC", "REAL"}:
-        raise ValueError(f"data_label must be 'SYNTHETIC' or 'REAL', got '{data_label}'")
+    if tag not in {"SYNTHETIC", "SYNTH", "REAL", "REAL-3DAY", "REAL-FULL"}:
+        raise ValueError(f"Invalid mode tag '{data_label}'")
     return f"[{tag}] {title}"
 
 
