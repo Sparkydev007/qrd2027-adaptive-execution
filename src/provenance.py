@@ -213,6 +213,21 @@ def build_provenance_table(
             if p.is_file() and p.suffix.lower() in {".png", ".pdf", ".svg"}:
                 records.append(_infer_figure_info(p))
 
+    posters_dir = root / "reports" / "posters"
+    if posters_dir.exists():
+        for p in sorted(posters_dir.glob("*")):
+            if p.is_file() and p.suffix.lower() in {".png", ".pdf"}:
+                prov = "SYNTH" if "SYNTH" in p.name else ("REAL-FULL" if "REAL-FULL" in p.name else "SYNTH")
+                records.append({
+                    "artifact_type": "poster",
+                    "path": p.as_posix(),
+                    "real_or_synthetic": prov,
+                    "source": "src/stage7_poster_pdf.py (841 x 1189 mm A0 portrait)",
+                    "date_range": "2026-06-24 to 2026-12-08",
+                    "stocks": "RELIANCE, HDFCBANK, TCS",
+                    "rows": "N/A (A0 Poster)",
+                })
+
     df = pd.DataFrame(records)
     return df
 
@@ -231,11 +246,11 @@ def save_provenance_outputs(
     md_path = root / "docs" / "data_provenance.md"
     md_path.parent.mkdir(parents=True, exist_ok=True)
     lines = [
-        "# Data & Artifact Provenance Table (Gate 0)",
+        "# Data & Artifact Provenance Table",
         "",
-        "Complete inventory of every dataset in `data/` and every table and figure in `reports/`.",
+        "Complete inventory of every dataset in `data/` and every table, figure, and poster in `reports/`.",
         "",
-        "| Artifact Type | Path | Real / Synthetic | Source | Date Range | Stocks | Rows |",
+        "| Artifact Type | Path | Mode Tag | Source | Date Range | Stocks | Rows |",
         "|---|---|---|---|---|---|---|",
     ]
     for _, r in df.iterrows():
@@ -243,6 +258,18 @@ def save_provenance_outputs(
             f"| {r['artifact_type']} | `{r['path']}` | **{r['real_or_synthetic']}** | "
             f"{r['source']} | {r['date_range']} | {r['stocks']} | {r['rows']} |"
         )
+    lines.extend([
+        "",
+        "---",
+        "",
+        "## AI-Use & Research Integrity Disclosure",
+        "",
+        "Generative AI coding and writing assistants were used to assist with boilerplate code structuring, "
+        "unit test scaffolding, documentation formatting, and Matplotlib poster layout. All experimental designs, "
+        "anti-circularity protocols, non-lookahead guarantees, statistical hypothesis formulations, data audits, "
+        "interpretation of positive and negative results, and final scientific accountability remain exclusively with "
+        "the human researcher (Prathmesh Bunde). No fabricated data, citations, or unverified results are included.",
+    ])
     md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     logger.info("Saved provenance table to %s and %s (%d items)", csv_path, md_path, len(df))
     return csv_path
