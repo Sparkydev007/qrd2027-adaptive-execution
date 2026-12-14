@@ -217,3 +217,61 @@ def compare_policies(
             "Seed": traj.path_seed,
         })
     return pd.DataFrame(rows)
+
+
+def bootstrap_ci(
+    values: np.ndarray | List[float],
+    confidence: float = 0.95,
+    n_boot: int = 1000,
+    seed: int = 42,
+) -> tuple[float, float]:
+    """Compute deterministic percentile bootstrap confidence interval for the sample mean."""
+    arr = np.asarray(values, dtype=float)
+    arr = arr[~np.isnan(arr)]
+    if len(arr) == 0:
+        return (float("nan"), float("nan"))
+    if len(arr) == 1 or np.all(arr == arr[0]):
+        val = float(arr[0])
+        return (val, val)
+
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(arr), size=(n_boot, len(arr)))
+    boot_means = arr[idx].mean(axis=1)
+    alpha = (1.0 - confidence) / 2.0
+    lo = float(np.percentile(boot_means, 100.0 * alpha))
+    hi = float(np.percentile(boot_means, 100.0 * (1.0 - alpha)))
+    mean_val = float(np.mean(arr))
+    return (min(lo, mean_val), max(hi, mean_val))
+
+
+def summarize_metric_distribution(
+    values: np.ndarray | List[float],
+    confidence: float = 0.95,
+    n_boot: int = 1000,
+    seed: int = 42,
+) -> Dict[str, float]:
+    """Compute mean, median, std, p05, p95, and 95% bootstrap CI for a metric vector."""
+    arr = np.asarray(values, dtype=float)
+    arr = arr[~np.isnan(arr)]
+    if len(arr) == 0:
+        return {
+            "n": 0,
+            "mean": float("nan"),
+            "median": float("nan"),
+            "std": float("nan"),
+            "p05": float("nan"),
+            "p95": float("nan"),
+            "ci95_low": float("nan"),
+            "ci95_high": float("nan"),
+        }
+    ci_low, ci_high = bootstrap_ci(arr, confidence=confidence, n_boot=n_boot, seed=seed)
+    return {
+        "n": int(len(arr)),
+        "mean": float(np.mean(arr)),
+        "median": float(np.median(arr)),
+        "std": float(np.std(arr, ddof=1)) if len(arr) > 1 else 0.0,
+        "p05": float(np.percentile(arr, 5.0)),
+        "p95": float(np.percentile(arr, 95.0)),
+        "ci95_low": ci_low,
+        "ci95_high": ci_high,
+    }

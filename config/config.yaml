@@ -1,5 +1,57 @@
 project:
-  name: qrd2027_adaptive_execution
+# MASTER PROMPT - DAY 5 (16 Dec): SENSITIVITY, HYPOTHESIS TESTS, REGIMES, FIGURES
+
+Continue in the current repo and branch. The full plan and GLOBAL RULES from earlier prompts still apply (no fabrication, mode tags REAL-3DAY / SYNTH / REAL-FULL, no live-profitability claims, negative results reported, fixed seeds, ask before adding dependencies, stage reports, stop conditions).
+
+## STEP 1 - RESUME CHECK (report before coding)
+1. Run git status, git log --oneline -15, pytest -q.
+2. Read docs/stage_reports/day4.md, docs/claims_policy.md, config.
+3. Confirm Stages 0-3 are done and tested. Print the data_mode, the Monte Carlo output paths, and the Stage 3 verdict (does adaptive still win out of sample, under misspecification, and against tuned baselines?).
+4. If Stage 3 is incomplete or the tree is dirty, finish or fix that first. If the adaptive advantage vanished in Stage 3, STOP and show me before continuing.
+
+## STEP 2 - STAGE 4: SENSITIVITY
+1. Grid over: temporary impact coefficient, impact exponent, permanent fraction, spread bps, depth multiplier, transaction costs, max participation rate, horizon (375 and 60 minutes). Use a coarse grid first (3-5 values per axis), full factorial only for the two or three most influential axes.
+2. Use common random numbers and the same held-out seeds as Stage 3.
+3. Outputs: heatmaps of adaptive minus TWAP and adaptive minus VWAP implementation shortfall (bps) with a diverging colour scale centred at zero, plus the share of grid cells where adaptive wins and where its win is statistically significant.
+4. Identify the break-even region: parameter combinations where adaptive stops beating TWAP/VWAP.
+5. Log runtime. If over 20 minutes, reduce the grid and say so.
+
+## STEP 3 - STAGE 5: HYPOTHESIS TESTS AND REGIMES
+1. Tests, paired by path: paired t-test and Wilcoxon signed-rank, effect sizes (Cohen's d), Holm correction across all tests, for:
+   H1 adaptive reduces implementation shortfall vs TWAP and VWAP
+   H2 adaptive reduces market impact vs naive aggressive
+   H3 benefit is larger in stressed volatility and low-liquidity regimes
+   H4 adaptive keeps completion high while controlling inventory risk
+2. Regime breakdown (volatility terciles and liquidity terciles). Show sample sizes per cell. Flag any cell with n < 30 and exclude it from claims.
+3. Write docs/results_summary.md: one table per hypothesis with verdict (supported / not supported / mixed), effect size, adjusted p-value, mode tag. Include a plain-language "where adaptive loses" section.
+
+## STEP 4 - STAGE 6: FIGURES (start if Stages 4-5 are done and tested)
+Generate at 300 DPI, mode-tagged, readable at A0 viewing distance (large fonts, minimal text):
+1. Method flow diagram
+2. Policy comparison with confidence intervals
+3. Implementation shortfall by regime
+4. Sensitivity heatmap (from Stage 4)
+5. Inventory-completion trade-off
+Also export the main results table as CSV and LaTeX.
+
+## QUALITY GATES
+- Every number in any document traces to a saved output file.
+- Never mix modes in one table or chart.
+- State in docs/results_summary.md that 1-minute OHLCV is not Level-2 data and that no live-profitability claim is made.
+- STOP and ask me if: tests fail and cannot be fixed, results contradict Stage 3, or most hypotheses are unsupported (we may need to reframe the abstract).
+
+## END-OF-DAY REPORT (docs/stage_reports/day5.md)
+1. Resume table (before and after)
+2. Files created or modified
+3. Sensitivity summary: share of cells where adaptive wins, and the break-even region
+4. Hypothesis table (H1-H4) with verdicts, effect sizes, adjusted p-values
+5. Regime table with cell sizes
+6. Where the adaptive policy loses
+7. List of figures produced
+8. Test results and commit hashes
+9. Open decisions for me
+10. Tomorrow's first three tasks
+Commit per stage with clear messages. Push nothing without telling me.  name: qrd2027_adaptive_execution
   version: 0.2.0
   description: Liquidity-adaptive optimal execution simulation for Indian equities
   research_type: simulation_based_execution_research
