@@ -1,0 +1,7 @@
+{
+  "mode_tag": "SYNTH",
+  "total_grid_cells": 47,
+  "win_share_vs_twap": 1.0,
+  "win_share_vs_vwap": 1.0,
+  "heatmap_path": "reports/figures/10_SYNTH_sensitivity_heatmap.png"
+}

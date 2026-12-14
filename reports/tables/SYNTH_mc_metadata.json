@@ -1,0 +1,26 @@
+{
+  "mode_tag": "SYNTH",
+  "stocks": [
+    "RELIANCE",
+    "HDFCBANK",
+    "TCS"
+  ],
+  "paths_per_combo": 100,
+  "order_sizes_adv": [
+    0.005,
+    0.01,
+    0.02
+  ],
+  "policies": [
+    "TWAPPolicy",
+    "VWAPPolicy",
+    "NaiveAggressivePolicy",
+    "PercentageOfVolumePolicy",
+    "LiquidityAdaptivePolicy"
+  ],
+  "total_trajectories": 4500,
+  "runtime_seconds": 390.54,
+  "master_seed": 42,
+  "common_random_numbers": true,
+  "causal_burn_in_days": 20
+}

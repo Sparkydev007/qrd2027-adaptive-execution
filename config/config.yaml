@@ -5,14 +5,15 @@ project:
   research_type: simulation_based_execution_research
 
 data:
-  source: upstox  # or angelone, csv, synthetic
+  data_mode: SYNTH  # REAL-FULL | SYNTH | REAL-3DAY
+  source: synthetic  # upstox | angelone | csv | synthetic
   frequency: 1min
   timezone: Asia/Kolkata
   market_hours:
     start: "09:15"
     end: "15:30"
   date_start: "2024-01-01"
-  date_end: "2024-12-31"
+  date_end: "2026-12-08"
   raw_data_dir: data/raw
   interim_data_dir: data/interim
   processed_data_dir: data/processed
@@ -117,3 +118,96 @@ simulation:
       volatility_percentile_max: 80.0
     stressed:
       volatility_percentile_min: 80.0
+
+# =============================================================================
+# synthetic_data section -> top-level key for src/synth_data.py
+# All data produced from this section is SYNTHETIC. Nothing here is a claim
+# about real markets. Parameters are stylised-fact defaults, NOT calibrated
+# to Indian markets. Values marked PLACEHOLDER are replaced by anchors from a
+# real 3-session sample when --anchor-from-real is used.
+# =============================================================================
+synthetic_data:
+  data_mode: SYNTHETIC
+  seed: 42                      # master seed; spawns child seeds per stock & component
+  n_days: 120
+  end_date: "2026-12-08"        # last calendar date considered (rolled back to a trading day if needed)
+  holidays: []                  # ISO dates, e.g. ["2026-01-26"]; empty by default (no invented holidays)
+
+  session:
+    timezone: Asia/Kolkata
+    open_time: "09:15"
+    bars_per_day: 375           # 09:15..15:29 inclusive; 15:30 boundary candle excluded
+    tick_size: 0.05
+    days_per_month: 21          # converts jumps/month -> per-bar probability
+    trading_days_per_year: 252  # annualisation only
+
+  stocks:                       # order matters: it defines the child-seed index
+    RELIANCE:
+      start_price: 1500.0       # PLACEHOLDER
+      adv: 6000000              # PLACEHOLDER target average daily volume (shares)
+    HDFCBANK:
+      start_price: 1000.0       # PLACEHOLDER
+      adv: 5000000              # PLACEHOLDER
+    TCS:
+      start_price: 3000.0       # PLACEHOLDER
+      adv: 2000000              # PLACEHOLDER
+
+  regimes:
+    names: [calm, normal, stressed]
+    transition_matrix:          # rows = from, cols = to; each row sums to 1
+      - [0.94, 0.05, 0.01]
+      - [0.04, 0.92, 0.04]
+      - [0.02, 0.18, 0.80]
+    vol_multiplier: {calm: 0.80, normal: 1.00, stressed: 1.60}
+    initial_state: stationary
+
+  daily_vol:
+    base_annual_vol: 0.20       # unconditional (normal-regime) annualised vol, GARCH variance target
+    garch: {alpha: 0.07, beta: 0.90, eps2_cap: 30.0}
+
+  market:
+    target_daily_corr: 0.45
+
+  overnight:
+    dof: 5
+    gap_scale: 0.5
+
+  intraday:
+    shock_dof: 5
+    seasonality:
+      open_amp: 1.2
+      open_tau: 15.0
+      close_amp: 0.6
+      close_tau: 20.0
+    vol_noise:
+      phi: 0.97
+      sd: 0.12
+    bounce_half_spread_bps: 0.8
+    jumps:
+      per_month_per_stock: 2.0
+      min_mult: 6.0
+      exp_scale: 3.0
+      max_mult: 25.0
+      vol_boost: 1.0
+      volume_boost: 4.0
+      decay_bars: 20.0
+
+  ohlc:
+    substeps: 10
+    bridge_vol_scale: 1.0
+    open_gap_sd_bps: 0.5
+
+  volume:
+    daily_ar1: {phi: 0.70, sd: 0.15}
+    daily_vol_beta: 0.40
+    profile:
+      open_amp: 4.0
+      open_tau: 12.0
+      close_amp: 3.5
+      close_tau: 15.0
+    coupling:
+      c_vol: 0.50
+      c_abs: 0.25
+      abs_clip: 5.0
+      noise_sd: 0.50
+    zero_volume_rate: 0.0005

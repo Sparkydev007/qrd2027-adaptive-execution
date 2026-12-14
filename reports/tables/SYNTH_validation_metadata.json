@@ -1,0 +1,36 @@
+{
+  "mode_tag": "SYNTH",
+  "best_adaptive_params_train": {
+    "stressed_mult": 0.85,
+    "calm_mult": 1.35,
+    "passive_urgency_max": 1.35
+  },
+  "best_static_vwap_weight_train": 0.75,
+  "tuning_log": [
+    {
+      "stressed_mult": 0.65,
+      "calm_mult": 1.15,
+      "passive_urgency_max": 1.2,
+      "train_mean_is_bps": 602.717
+    },
+    {
+      "stressed_mult": 0.75,
+      "calm_mult": 1.25,
+      "passive_urgency_max": 1.25,
+      "train_mean_is_bps": 593.123
+    },
+    {
+      "stressed_mult": 0.85,
+      "calm_mult": 1.35,
+      "passive_urgency_max": 1.35,
+      "train_mean_is_bps": 583.31
+    }
+  ],
+  "adaptive_oos_is_bps": 496.162,
+  "twap_oos_is_bps": 872.023,
+  "vwap_oos_is_bps": 860.671,
+  "randomized_control_oos_is_bps": 605.858,
+  "tuned_static_oos_is_bps": 866.878,
+  "advantage_holds_oos": true,
+  "train_test_disjoint_verified": true
+}

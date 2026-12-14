@@ -1,0 +1,4 @@
+mode_tag,ticker,trading_days,date_start,date_end,est_adv_shares,est_median_daily_vol,est_daily_turnover_cr,est_mean_ann_vol,est_calm_max_vol_p40,est_stressed_min_vol_p80,assumed_spread_bps,assumed_depth_mult,assumed_temp_exp_alpha,assumed_temp_eta,assumed_perm_gamma,assumed_tx_buy_bps,assumed_tx_sell_bps,assumed_tx_round_turn_bps
+SYNTH,RELIANCE,120,2026-06-24,2026-12-08,5738627.31,5378183.0,920.18,0.1808,0.1258,0.2448,5.0,0.05,0.5,0.5,0.1,2.4653,4.6653,7.1306
+SYNTH,HDFCBANK,120,2026-06-24,2026-12-08,4687133.69,4369116.0,445.36,0.1638,0.1139,0.2132,5.0,0.05,0.5,0.5,0.1,2.4653,4.6653,7.1306
+SYNTH,TCS,120,2026-06-24,2026-12-08,2117244.75,2030942.0,658.91,0.1951,0.1342,0.2617,5.0,0.05,0.5,0.5,0.1,2.4653,4.6653,7.1306

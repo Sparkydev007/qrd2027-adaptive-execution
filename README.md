@@ -1,19 +1,22 @@
-# Liquidity-Adaptive Optimal Execution in Indian Equities: A Microstructure-Aware Simulation Study
+# Liquidity-Adaptive Optimal Execution: A Microstructure-Aware Simulation Framework with Illustrative Parameters
 
 [![Conference](https://img.shields.io/badge/Conference-QRD%202027-blue.svg)](https://github.com/Sparkydev007/qrd2027-adaptive-execution)
+[![Mode](https://img.shields.io/badge/Data%20Mode-SYNTH%20(120d)-orange.svg)](docs/claims_policy.md)
 [![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Code Style: Clean](https://img.shields.io/badge/Code%20Style-Quant%20Research-green.svg)](https://github.com/Sparkydev007/qrd2027-adaptive-execution)
 
 ---
 
-## 2. Important Disclaimer
+## 2. Important Disclaimer & Mode-Tag Explanation
 
 **This repository contains academic quantitative execution research conducted for conference presentation at QRD 2027 (Conference on Quant, Risk & Data).**
 
-- **Not an Investment Recommendation:** Nothing in this repository constitutes investment advice, financial promotion, or a recommendation to buy, sell, or hold any security, derivative, or financial instrument.
-- **Not a Live Trading System or Alpha Strategy:** This project does not forecast asset returns, generate trading profits, or provide live trading execution connectivity.
-- **Simulation-Based Findings:** All reported metrics reflect discrete-time, simulation-based limit-order-book experiments calibrated with historical 1-minute OHLCV data. The simulator does not replay Level-2/Level-3 order book feeds, real queue queues, or live exchange latency.
+- **Mode Tags (`SYNTH`, `REAL-3DAY`, `REAL-FULL`):** Every dataset, table, figure, and document carries an explicit provenance tag:
+  - `REAL-FULL`: $\ge 60$ trading days per stock of real NSE 1-minute OHLCV data (permits empirical Indian market calibration claims).
+  - `REAL-3DAY`: 1–59 days of real NSE 1-minute data (used only for sanity checks, never full calibration).
+  - `SYNTH` (active mode): Synthetic 120-day 1-minute OHLCV series generated via [src/synth_data.py](src/synth_data.py) with stylized-fact parameters. Under [docs/claims_policy.md](docs/claims_policy.md), **this study is presented strictly as a simulation framework with illustrative parameters and makes no empirical calibration claim to Indian markets**.
+- **Not Investment Advice or Live Trading:** Nothing here forecasts asset returns, generates trading profits, or connects to live execution venues.
+- **Not Level-2 Data:** 1-minute OHLCV bars are **not** Level-2/Level-3 order-book feeds; queue positions and fill dynamics are approximated.
 
 ---
 
@@ -361,12 +364,11 @@ Calibrate empirical ADV, volume profiles, and volatility distributions:
 python -c "from src.calibration import run_calibration_pipeline; run_calibration_pipeline('data/processed/RELIANCE_1min.parquet', ticker='RELIANCE')"
 ```
 
-### 4. Execute the Multi-Stock Simulation Study
-Run the complete execution simulation across all 5 policies and 3 parent order sizes:
+### 4. Reproduce the Complete End-to-End Study (`Stages 0–7`)
 ```bash
-python -m src.run_simulation
+python run_all.py
 ```
-Outputs are written to `reports/tables/simulation_results.csv` and figures to `reports/figures/`.
+Reproduces the 120-day `SYNTH` dataset, 14-point audits, causal calibrations, 4,500-path Monte Carlo simulation, anti-circularity validation, 47-cell sensitivity grids, Holm-corrected hypothesis tests, 300 DPI poster figures, abstract validation, and A0 portrait poster PDF (`reports/posters/QRD2027_SYNTH_A0_Poster.pdf`).
 
 ### 5. Open Interactive Research Notebooks
 ```bash
@@ -376,6 +378,33 @@ Navigate to:
 - `notebooks/01_data_audit.ipynb` — Interactive 14-point data audit and regime distributions.
 - `notebooks/02_calibration.ipynb` — Multi-stock empirical volume smiles and volatility calibration.
 - `notebooks/03_simulation_results.ipynb` — Policy shortfall comparison, TCA breakdown, and statistical checks.
+
+---
+
+## 19b. Empirical Simulation Results (`data_mode = SYNTH`)
+
+All figures below trace directly to saved outputs in [reports/tables/](reports/tables/) and [docs/results_summary.md](docs/results_summary.md) (`4,500` paired CRN paths across 3 stocks $\times$ 3 order sizes $\times$ 5 policies $\times$ 100 paths). **1-minute OHLCV is not Level-2 data; results reflect illustrative `SYNTH` parameters.**
+
+### Monte Carlo Implementation Shortfall (`SYNTH_poster_results_table.csv`, $n=300$ paired paths per cell)
+
+| Order Size | Policy | IS Mean (bps) | 95% Bootstrap CI | Temp Impact (bps) | Perm Impact (bps) | Spread (bps) | Completion | Net Cost (bps) |
+|---|---|---|---|---|---|---|---|---|
+| 0.5% ADV | **Adaptive (Proposed)** | **284.51** | [270.23, 298.67] | 54.62 | 428.22 | 1.07 | 100.0% | 286.98 |
+| 0.5% ADV | VWAP | 363.33 | [347.32, 379.10] | 83.34 | 503.97 | 2.63 | 100.0% | 365.80 |
+| 0.5% ADV | TWAP | 364.54 | [348.91, 379.28] | 75.00 | 536.80 | 2.56 | 100.0% | 367.01 |
+| 1.0% ADV | **Adaptive (Proposed)** | **532.55** | [509.14, 555.59] | 78.81 | 871.13 | 1.09 | 100.0% | 535.02 |
+| 1.0% ADV | VWAP | 676.58 | [650.58, 702.30] | 120.69 | 1028.03 | 2.70 | 100.0% | 679.05 |
+| 1.0% ADV | TWAP | 684.18 | [659.21, 709.09] | 108.96 | 1097.32 | 2.64 | 100.0% | 686.65 |
+| 2.0% ADV | **Adaptive (Proposed)** | **1038.51** | [994.72, 1079.86] | 116.32 | 1815.91 | 1.14 | 100.0% | 1040.98 |
+| 2.0% ADV | VWAP | 1319.37 | [1268.09, 1369.64] | 179.33 | 2161.55 | 2.85 | 100.0% | 1321.83 |
+| 2.0% ADV | TWAP | 1343.42 | [1294.39, 1393.61] | 162.88 | 2314.71 | 2.79 | 100.0% | 1345.88 |
+
+### Hypothesis Verdicts & Honest Negative Findings
+- **H1 (Adaptive IS < TWAP & VWAP):** **SUPPORTED** (`-178.86 bps` vs TWAP, $p_{\text{Holm}} = 6.14\times 10^{-189}$; `-167.90 bps` vs VWAP, $p_{\text{Holm}} = 2.29\times 10^{-208}$).
+- **H2 (Adaptive Impact < Naive Aggressive):** **SUPPORTED** (`-584.95 bps`, $p_{\text{Holm}} = 2.59\times 10^{-56}$).
+- **H3 (Larger Benefit in Stressed Vol & Low Liquidity):** **MIXED** (supported in stressed vs calm vol: `+82.10 bps` vs TWAP, $p_{\text{Holm}} = 1.02\times 10^{-5}$; **not supported** in low vs high liquidity vs TWAP, Wilcoxon $p_{\text{Holm}} = 0.184$).
+- **H4 (High Completion & Inventory Risk Control):** **MIXED** (`100.0%` completion; lower inventory variance than VWAP and POV, **higher** inventory variance than deterministic TWAP, $p_{\text{Holm}} = 1.000$).
+- **Negative Control (`SYNTH_validation_summary.csv`):** Adaptive wins out of sample under widened spreads (`6.5 bps`: `496.16 vs 605.86 bps` Randomized Control), **but loses** to the randomized negative control under narrow `5.0 bps` spreads in $\pm 50\%$ misspecification (`254.67 vs 229.63 bps` and `779.21 vs 702.69 bps`), isolating the simulator's generous passive fill assumption.
 
 ---
 

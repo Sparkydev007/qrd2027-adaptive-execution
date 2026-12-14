@@ -613,6 +613,7 @@ def run_calibration_pipeline(
     ticker: str = "RELIANCE",
     config: Optional[AppConfig] = None,
     save_format: str = "json",
+    filename_prefix: str = "calibration_report",
 ) -> CalibrationReport:
     """Run end-to-end calibration pipeline from data file to saved report.
 
@@ -621,6 +622,7 @@ def run_calibration_pipeline(
         ticker: Stock ticker.
         config: Application configuration.
         save_format: Report format ('json' or 'yaml').
+        filename_prefix: Prefix for saved report filename.
 
     Returns:
         CalibrationReport instance.
@@ -632,5 +634,5 @@ def run_calibration_pipeline(
         df = pd.read_csv(path)
 
     report = generate_calibration_summary(df, ticker=ticker, config=config)
-    save_calibration_report(report, format_type=save_format)
+    save_calibration_report(report, filename_prefix=filename_prefix, format_type=save_format)
     return report

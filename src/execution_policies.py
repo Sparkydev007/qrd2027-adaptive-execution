@@ -199,11 +199,23 @@ class LiquidityAdaptivePolicy(BaseExecutionPolicy):
         volume_profile: Optional[List[float]] = None,
         max_participation: float = 0.20,
         baseline_spread_bps: float = 5.0,
+        stressed_mult: float = 0.75,
+        calm_mult: float = 1.25,
+        imbalance_weight: float = 0.20,
+        passive_urgency_max: float = 1.25,
+        passive_spread_min: float = 0.95,
+        terminal_agg_steps: int = 10,
     ):
         super().__init__(parent_order_size, horizon_steps)
         self.volume_profile = volume_profile or [1.0 / horizon_steps] * horizon_steps
         self.max_participation = max_participation
         self.baseline_spread_bps = baseline_spread_bps
+        self.stressed_mult = stressed_mult
+        self.calm_mult = calm_mult
+        self.imbalance_weight = imbalance_weight
+        self.passive_urgency_max = passive_urgency_max
+        self.passive_spread_min = passive_spread_min
+        self.terminal_agg_steps = terminal_agg_steps
 
     def compute_action(self, current_step: int, state: OrderBookState) -> PolicyDecision:
         if self.remaining_inventory <= 0:
@@ -231,9 +243,9 @@ class LiquidityAdaptivePolicy(BaseExecutionPolicy):
 
         # 4. Volatility regime multiplier
         if state.volatility_regime == "stressed":
-            vol_multiplier = 0.75  # Throttle during high volatility voids
+            vol_multiplier = self.stressed_mult
         elif state.volatility_regime == "calm":
-            vol_multiplier = 1.25  # Accelerate during stable regimes
+            vol_multiplier = self.calm_mult
         else:
             vol_multiplier = 1.00
 
@@ -242,7 +254,7 @@ class LiquidityAdaptivePolicy(BaseExecutionPolicy):
         spread_ratio = spread_bps / max(1.0, self.baseline_spread_bps)
 
         # 6. Order imbalance signal (positive buyer imbalance implies price will rise -> increase urgency)
-        imbalance_multiplier = 1.0 + 0.20 * state.volume_imbalance
+        imbalance_multiplier = 1.0 + self.imbalance_weight * state.volume_imbalance
 
         # 7. Adaptive target slice
         adjusted_target = base_slice * urgency * vol_multiplier * imbalance_multiplier
@@ -251,15 +263,11 @@ class LiquidityAdaptivePolicy(BaseExecutionPolicy):
         max_slice = self.max_participation * state.market_volume
         target_shares = min(self.remaining_inventory, max_slice, max(1.0, adjusted_target))
 
-        # 8. Maker vs Taker Routing Decision:
-        # Route passively when:
-        # - Not in critical terminal window (>10 minutes left)
-        # - Urgency is moderate (<= 1.25)
-        # - Spread is wide (spread_ratio >= 0.95), making earning the spread advantageous
+        # 8. Maker vs Taker Routing Decision
         is_passive = (
-            (steps_remaining > 10)
-            and (urgency <= 1.25)
-            and (spread_ratio >= 0.95)
+            (steps_remaining > self.terminal_agg_steps)
+            and (urgency <= self.passive_urgency_max)
+            and (spread_ratio >= self.passive_spread_min)
             and (state.volatility_regime != "stressed")
         )
 

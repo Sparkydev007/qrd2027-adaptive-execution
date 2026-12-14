@@ -1,0 +1,183 @@
+{
+  "data_mode": "SYNTHETIC",
+  "notice": "SYNTHETIC data. Not real market data. Not calibrated to Indian markets. Parameters are stylised-fact defaults; any anchoring uses a 3-session real sample only.",
+  "generator": "src/synth_data.py",
+  "module_version": "1.0-module1",
+  "seed": 42,
+  "seed_scheme": "numpy SeedSequence(master).spawn(1 + n_stocks): child 0 = market, child i+1 = stock i (config order); each child spawns one independent stream per component",
+  "market_streams": [
+    "regime",
+    "market_shocks",
+    "market_overnight"
+  ],
+  "stock_streams": [
+    "overnight",
+    "intraday_shocks",
+    "vol_noise",
+    "jump_times",
+    "jump_sizes",
+    "bounce",
+    "gap",
+    "zero_volume",
+    "volume_daily",
+    "volume_intraday",
+    "ohlc_bridge",
+    "calibration"
+  ],
+  "stock_order": [
+    "RELIANCE",
+    "HDFCBANK",
+    "TCS"
+  ],
+  "config_hash_sha256": "c2260d61ed8ab42753fd01ec72e66050a728f14f9416f91b1bdc011486f2d0ab",
+  "git_commit": "36ebeac5adde2f309ac25b27baded68c621c5e1b",
+  "n_days": 120,
+  "end_date_config": "2026-12-08",
+  "first_date": "2026-06-24",
+  "last_date": "2026-12-08",
+  "holidays": [],
+  "bars_per_day": 375,
+  "timezone": "Asia/Kolkata",
+  "tick_size": 0.05,
+  "filename_prefix": "SYNTH_",
+  "zero_volume_bars": {
+    "RELIANCE": 21,
+    "HDFCBANK": 21,
+    "TCS": 22
+  },
+  "anchor": {
+    "source": "config",
+    "confidence": "n/a (no real-sample anchoring applied in this run)",
+    "note": "start_price and adv are config placeholders unless --anchor-from-real was used"
+  },
+  "parameters": {
+    "data_mode": "SYNTHETIC",
+    "seed": 42,
+    "n_days": 120,
+    "end_date": "2026-12-08",
+    "holidays": [],
+    "session": {
+      "timezone": "Asia/Kolkata",
+      "open_time": "09:15",
+      "bars_per_day": 375,
+      "tick_size": 0.05,
+      "days_per_month": 21,
+      "trading_days_per_year": 252
+    },
+    "stocks": {
+      "RELIANCE": {
+        "start_price": 1500.0,
+        "adv": 6000000
+      },
+      "HDFCBANK": {
+        "start_price": 1000.0,
+        "adv": 5000000
+      },
+      "TCS": {
+        "start_price": 3000.0,
+        "adv": 2000000
+      }
+    },
+    "regimes": {
+      "names": [
+        "calm",
+        "normal",
+        "stressed"
+      ],
+      "transition_matrix": [
+        [
+          0.94,
+          0.05,
+          0.01
+        ],
+        [
+          0.04,
+          0.92,
+          0.04
+        ],
+        [
+          0.02,
+          0.18,
+          0.8
+        ]
+      ],
+      "vol_multiplier": {
+        "calm": 0.8,
+        "normal": 1.0,
+        "stressed": 1.6
+      },
+      "initial_state": "stationary"
+    },
+    "daily_vol": {
+      "base_annual_vol": 0.2,
+      "garch": {
+        "alpha": 0.07,
+        "beta": 0.9,
+        "eps2_cap": 30.0
+      }
+    },
+    "market": {
+      "target_daily_corr": 0.45
+    },
+    "overnight": {
+      "dof": 5,
+      "gap_scale": 0.5
+    },
+    "intraday": {
+      "shock_dof": 5,
+      "seasonality": {
+        "open_amp": 1.2,
+        "open_tau": 15.0,
+        "close_amp": 0.6,
+        "close_tau": 20.0
+      },
+      "vol_noise": {
+        "phi": 0.97,
+        "sd": 0.12
+      },
+      "bounce_half_spread_bps": 0.8,
+      "jumps": {
+        "per_month_per_stock": 2.0,
+        "min_mult": 6.0,
+        "exp_scale": 3.0,
+        "max_mult": 25.0,
+        "vol_boost": 1.0,
+        "volume_boost": 4.0,
+        "decay_bars": 20.0
+      }
+    },
+    "ohlc": {
+      "substeps": 10,
+      "bridge_vol_scale": 1.0,
+      "open_gap_sd_bps": 0.5
+    },
+    "volume": {
+      "daily_ar1": {
+        "phi": 0.7,
+        "sd": 0.15
+      },
+      "daily_vol_beta": 0.4,
+      "profile": {
+        "open_amp": 4.0,
+        "open_tau": 12.0,
+        "close_amp": 3.5,
+        "close_tau": 15.0
+      },
+      "coupling": {
+        "c_vol": 0.5,
+        "c_abs": 0.25,
+        "abs_clip": 5.0,
+        "noise_sd": 0.5
+      },
+      "zero_volume_rate": 0.0005
+    }
+  },
+  "files": [
+    "SYNTH_RELIANCE_1min.csv",
+    "SYNTH_HDFCBANK_1min.csv",
+    "SYNTH_TCS_1min.csv",
+    "SYNTH_latent_daily.csv",
+    "SYNTH_latent_jumps.csv",
+    "generation_metadata.json"
+  ]
+}
